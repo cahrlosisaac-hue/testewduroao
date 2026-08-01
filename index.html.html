@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Barbearia da Fama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+  :root{
+    --bg:#161310;
+    --surface:#211b14;
+    --surface-2:#2b2318;
+    --stroke:#3a3024;
+    --gold:#c9a24b;
+    --gold-bright:#e0bf6f;
+    --red:#a63d40;
+    --cream:#f4eee0;
+    --muted:#a89a84;
+    --success:#7a9b6e;
+    --danger:#b5555a;
+    --radius:14px;
+    --shadow: 0 20px 50px -20px rgba(0,0,0,.6);
+    --ease-premium: cubic-bezier(.16,1,.3,1);
+    --ease-soft: cubic-bezier(.22,1,.36,1);
+    --ease-snap: cubic-bezier(.4,0,.2,1);
+    --dur-xs: 140ms;
+    --dur-sm: 220ms;
+    --dur-md: 360ms;
+    --dur-lg: 560ms;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at top, rgba(201,162,75,.08), transparent 60%),
+      var(--bg);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  ::selection{ background:var(--gold); color:#1a1409; }
+
+  html{ scroll-behavior:smooth; }
+
+  /* ---------- Motion library ---------- */
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(16px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes fadeDown{
+    from{ opacity:0; transform:translateY(-10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes fadeIn{
+    from{ opacity:0; } to{ opacity:1; }
+  }
+  @keyframes ticketPop{
+    0%{ opacity:0; transform:translateY(28px) scale(.93); }
+    65%{ opacity:1; transform:translateY(-4px) scale(1.012); }
+    100%{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  @keyframes numberPulse{
+    0%{ transform:scale(1); }
+    35%{ transform:scale(1.16); color:var(--gold-bright); }
+    100%{ transform:scale(1); }
+  }
+  @keyframes rowIn{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes spinSoft{
+    to{ transform:rotate(360deg); }
+  }
+  @keyframes shimmerSweep{
+    from{ transform:translateX(-120%) skewX(-14deg); }
+    to{ transform:translateX(220%) skewX(-14deg); }
+  }
+  @keyframes modalIn{
+    from{ opacity:0; transform:scale(.95) translateY(10px); }
+    to{ opacity:1; transform:scale(1) translateY(0); }
+  }
+  @keyframes backdropIn{
+    from{ opacity:0; } to{ opacity:1; }
+  }
+  @keyframes checkPop{
+    0%{ transform:scale(0); opacity:0; }
+    60%{ transform:scale(1.25); opacity:1; }
+    100%{ transform:scale(1); opacity:1; }
+  }
+  @keyframes valuePulse{
+    0%{ transform:scale(1); }
+    30%{ transform:scale(1.14); color:var(--gold-bright); }
+    100%{ transform:scale(1); }
+  }
+  @keyframes toastIn{
+    from{ opacity:0; transform:translate(-50%, 14px) scale(.96); }
+    to{ opacity:1; transform:translate(-50%, 0) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+      scroll-behavior:auto !important;
+    }
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 28px;
+    border-bottom:1px solid var(--stroke);
+    animation: fadeDown var(--dur-lg) var(--ease-premium) both;
+  }
+  .brand{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:22px;
+    letter-spacing:.2px;
+    color:var(--gold-bright);
+  }
+  .brand span{ color:var(--cream); font-weight:500; opacity:.85; }
+  #adminEntry{
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-size:13px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    cursor:pointer;
+    padding:6px 10px;
+    border-radius:8px;
+    transition:color var(--dur-sm) var(--ease-soft), background var(--dur-sm) var(--ease-soft), transform var(--dur-xs) var(--ease-snap);
+    font-family:'Inter',sans-serif;
+  }
+  #adminEntry:hover{ color:var(--gold-bright); background:rgba(201,162,75,.08); transform:translateY(-1px); }
+  #adminEntry:active{ transform:translateY(0) scale(.97); }
+
+  /* signature: barber-pole stripe */
+  .pole-stripe{
+    height:5px;
+    width:100%;
+    background:repeating-linear-gradient(
+      -45deg,
+      var(--red) 0 14px,
+      var(--cream) 14px 28px,
+      var(--gold) 28px 42px
+    );
+    background-size:200% 100%;
+    animation: pole-scroll 14s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce){ .pole-stripe{ animation:none; } }
+  @keyframes pole-scroll{ from{ background-position:0 0; } to{ background-position:-120px 0; } }
+
+  main{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 20px;
+  }
+
+  /* ---------- Hero (welcome) ---------- */
+  .hero{
+    text-align:center;
+    max-width:480px;
+  }
+  .hero .eyebrow{
+    font-size:12px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:14px;
+    animation: fadeUp var(--dur-md) var(--ease-premium) both;
+    animation-delay:.04s;
+  }
+  .hero h1{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:clamp(38px,7vw,58px);
+    margin:0 0 10px;
+    color:var(--cream);
+    animation: fadeUp var(--dur-lg) var(--ease-premium) both;
+    animation-delay:.12s;
+  }
+  .hero p.sub{
+    color:var(--muted);
+    font-size:15px;
+    margin:0 0 34px;
+    line-height:1.5;
+    animation: fadeUp var(--dur-md) var(--ease-premium) both;
+    animation-delay:.22s;
+  }
+  .btn-primary{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:16px;
+    letter-spacing:.02em;
+    color:#1a1409;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    border:none;
+    padding:16px 34px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow: var(--shadow);
+    transition:transform var(--dur-sm) var(--ease-snap), box-shadow var(--dur-sm) var(--ease-snap), opacity var(--dur-sm) ease;
+    animation: fadeUp var(--dur-md) var(--ease-premium) both;
+    animation-delay:.3s;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 24px 50px -18px rgba(201,162,75,.5); }
+  .btn-primary:active{ transform:translateY(0) scale(.97); }
+  .btn-primary:disabled{ opacity:.6; cursor:not-allowed; transform:none; box-shadow:var(--shadow); }
+
+  .spinner{
+    display:inline-block;
+    width:14px; height:14px;
+    border:2px solid rgba(0,0,0,.25);
+    border-top-color:currentColor;
+    border-radius:50%;
+    vertical-align:-2px;
+    margin-right:8px;
+    animation: spinSoft .6s linear infinite;
+  }
+
+  .btn-ghost{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color:var(--muted);
+    background:transparent;
+    border:1px solid var(--stroke);
+    padding:11px 20px;
+    border-radius:999px;
+    cursor:pointer;
+    transition: color var(--dur-sm) var(--ease-soft), border-color var(--dur-sm) var(--ease-soft), transform var(--dur-xs) var(--ease-snap);
+  }
+  .btn-ghost:hover{ color:var(--cream); border-color:var(--gold); transform:translateY(-1px); }
+  .btn-ghost:active{ transform:translateY(0) scale(.97); }
+
+  .btn-danger{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    color:var(--danger);
+    background:rgba(181,85,90,.1);
+    border:1px solid rgba(181,85,90,.35);
+    padding:9px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    transition: background var(--dur-sm) var(--ease-soft), transform var(--dur-xs) var(--ease-snap);
+  }
+  .btn-danger:hover{ background:rgba(181,85,90,.2); transform:translateY(-1px); }
+  .btn-danger:active{ transform:translateY(0) scale(.96); }
+
+  .btn-call{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    color:#1a1409;
+    background:var(--gold-bright);
+    border:none;
+    padding:9px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    transition: background var(--dur-sm) var(--ease-soft), transform var(--dur-xs) var(--ease-snap), box-shadow var(--dur-sm) var(--ease-soft);
+  }
+  .btn-call:hover{ background:var(--gold); transform:translateY(-1px); box-shadow:0 10px 24px -12px rgba(201,162,75,.6); }
+  .btn-call:active{ transform:translateY(0) scale(.96); }
+
+  .btn-finish{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    color:#0e1a10;
+    background:var(--success);
+    border:none;
+    padding:9px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    transition: background var(--dur-sm) var(--ease-soft), transform var(--dur-xs) var(--ease-snap), box-shadow var(--dur-sm) var(--ease-soft);
+  }
+  .btn-finish:hover{ transform:translateY(-1px); box-shadow:0 10px 24px -12px rgba(122,155,110,.5); }
+  .btn-finish:active{ transform:translateY(0) scale(.96); }
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(10,8,5,.72);
+    backdrop-filter:blur(3px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:50;
+  }
+  .overlay.open{ display:flex; animation: backdropIn var(--dur-sm) ease both; }
+  .overlay.open .modal{ animation: modalIn var(--dur-md) var(--ease-premium) both; }
+  .overlay.closing{ display:flex; animation: backdropIn var(--dur-xs) ease reverse both; }
+  .overlay.closing .modal{ animation: modalIn var(--dur-xs) var(--ease-snap) reverse both; }
+  .modal{
+    background:var(--surface);
+    border:1px solid var(--stroke);
+    border-radius:var(--radius);
+    padding:28px;
+    width:100%;
+    max-width:400px;
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+  .modal h2{
+    font-family:'Fraunces',serif;
+    font-size:24px;
+    margin:0 0 4px;
+    color:var(--cream);
+  }
+  .modal p.hint{
+    color:var(--muted);
+    font-size:13px;
+    margin:0 0 22px;
+  }
+  .modal-close{
+    position:absolute; top:18px; right:18px;
+    background:none; border:none; color:var(--muted);
+    font-size:20px; cursor:pointer; line-height:1;
+    transition: color var(--dur-sm) var(--ease-soft), transform var(--dur-xs) var(--ease-snap);
+  }
+  .modal-close:hover{ color:var(--cream); transform:rotate(90deg); }
+
+  label{
+    display:block;
+    font-size:12px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:8px;
+    margin-top:18px;
+  }
+  label:first-of-type{ margin-top:0; }
+  input[type=tel], input[type=email], input[type=password]{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--stroke);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    padding:13px 14px;
+    border-radius:10px;
+    outline:none;
+    transition:border-color var(--dur-sm) var(--ease-soft), box-shadow var(--dur-sm) var(--ease-soft);
+  }
+  input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,75,.15); }
+
+  .service-options{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .service-option{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--surface-2);
+    border:1px solid var(--stroke);
+    border-radius:10px;
+    padding:12px 14px;
+    cursor:pointer;
+    transition:border-color var(--dur-sm) var(--ease-soft), background var(--dur-sm) var(--ease-soft), transform var(--dur-xs) var(--ease-snap);
+    position:relative;
+  }
+  .service-option:hover{ border-color:var(--gold); transform:translateY(-1px); }
+  .service-option.checked{ border-color:var(--gold); background:rgba(201,162,75,.1); }
+  .service-option input{
+    position:absolute;
+    opacity:0;
+    width:1px; height:1px;
+    pointer-events:none;
+  }
+  .service-option .name{ font-weight:600; font-size:14px; }
+  .service-option .dur{ margin-left:auto; font-size:12px; color:var(--muted); font-family:'IBM Plex Mono',monospace; }
+  .service-option:has(input:focus-visible){ outline:2px solid var(--gold); outline-offset:2px; }
+  .service-option.checked::after{
+    content:"✓";
+    position:absolute;
+    right:-6px; top:-6px;
+    width:18px; height:18px;
+    border-radius:50%;
+    background:var(--gold);
+    color:#1a1409;
+    font-size:11px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    animation: checkPop var(--dur-sm) var(--ease-premium) both;
+  }
+
+  .form-error{
+    color:var(--danger);
+    font-size:13px;
+    margin-top:14px;
+    min-height:16px;
+  }
+
+  .modal .btn-primary{ width:100%; margin-top:22px; padding:14px; font-size:15px; }
+
+  /* ---------- Ticket ---------- */
+  .ticket{
+    background:var(--surface);
+    border:1px solid var(--stroke);
+    border-radius:20px;
+    padding:40px 36px;
+    max-width:420px;
+    width:100%;
+    text-align:center;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+    animation: ticketPop var(--dur-lg) var(--ease-premium) both;
+  }
+  .ticket::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:6px;
+    background:repeating-linear-gradient(-45deg, var(--red) 0 12px, var(--cream) 12px 24px, var(--gold) 24px 36px);
+  }
+  .ticket .eyebrow{
+    font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted);
+    margin-bottom:6px;
+    animation: fadeUp var(--dur-sm) var(--ease-premium) both;
+    animation-delay:.08s;
+  }
+  .ticket .position{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:88px;
+    line-height:1;
+    color:var(--gold-bright);
+    margin:6px 0 4px;
+    animation: fadeUp var(--dur-md) var(--ease-premium) both;
+    animation-delay:.14s;
+  }
+  .ticket .position.pulse, .ticket-row .v.pulse{
+    animation: valuePulse var(--dur-md) var(--ease-premium);
+  }
+  .ticket .position-label{
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:24px;
+    animation: fadeIn var(--dur-sm) ease both;
+    animation-delay:.2s;
+  }
+  .ticket-row{
+    display:flex;
+    justify-content:space-between;
+    padding:14px 0;
+    border-top:1px solid var(--stroke);
+    text-align:left;
+    animation: rowIn var(--dur-sm) var(--ease-soft) both;
+  }
+  .ticket-row:nth-of-type(1){ animation-delay:.22s; }
+  .ticket-row:nth-of-type(2){ animation-delay:.27s; }
+  .ticket-row:nth-of-type(3){ animation-delay:.32s; }
+  .ticket-row:nth-of-type(4){ animation-delay:.37s; }
+  .ticket-row .k{ color:var(--muted); font-size:13px; }
+  .ticket-row .v{ font-weight:600; font-size:14px; display:inline-block; }
+  .ticket .status-pill{
+    display:inline-block;
+    margin-top:24px;
+    padding:8px 16px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.03em;
+    transition:background var(--dur-md) var(--ease-soft), color var(--dur-md) var(--ease-soft);
+    animation: fadeIn var(--dur-md) ease both;
+    animation-delay:.42s;
+  }
+  .status-pill.waiting{ background:rgba(201,162,75,.15); color:var(--gold-bright); }
+  .status-pill.called{ background:rgba(122,155,110,.18); color:var(--success); }
+  .notify-hint{
+    margin:18px 0 0;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+
+  /* ---------- Admin extra panels ---------- */
+  .panel-block{
+    margin-top:32px;
+    padding-top:24px;
+    border-top:1px solid var(--stroke);
+    animation: fadeUp var(--dur-md) var(--ease-premium) both;
+  }
+  .panel-title{
+    font-family:'Fraunces',serif;
+    font-size:19px;
+    margin:0 0 4px;
+  }
+  .panel-sub{
+    color:var(--muted);
+    font-size:13px;
+    margin:0 0 16px;
+  }
+  .settings-list{ display:flex; flex-direction:column; gap:10px; }
+  .settings-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    background:var(--surface);
+    border:1px solid var(--stroke);
+    border-radius:12px;
+    padding:14px 16px;
+    transition: border-color var(--dur-sm) var(--ease-soft);
+    animation: rowIn var(--dur-sm) var(--ease-soft) both;
+  }
+  .settings-row:hover{ border-color:var(--stroke); }
+  .settings-name{ font-weight:600; font-size:14px; }
+  .settings-desc{ color:var(--muted); font-size:12px; margin-top:3px; max-width:440px; }
+
+  .switch{ position:relative; display:inline-block; width:44px; height:26px; flex-shrink:0; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .switch .slider{
+    position:absolute; cursor:pointer; inset:0;
+    background:var(--surface-2);
+    border:1px solid var(--stroke);
+    border-radius:999px;
+    transition:background var(--dur-sm) var(--ease-soft), border-color var(--dur-sm) var(--ease-soft);
+  }
+  .switch .slider::before{
+    content:"";
+    position:absolute;
+    height:18px; width:18px;
+    left:3px; top:2px;
+    background:var(--muted);
+    border-radius:50%;
+    transition:transform var(--dur-sm) var(--ease-premium), background var(--dur-sm) var(--ease-soft);
+  }
+  .switch input:checked + .slider{ background:rgba(201,162,75,.25); border-color:var(--gold); }
+  .switch input:checked + .slider::before{ transform:translateX(18px); background:var(--gold-bright); }
+  .switch .slider:active::before{ width:21px; }
+
+  .stats-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+  }
+  .stats-table th{
+    text-align:left;
+    color:var(--muted);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-weight:600;
+    padding:8px 10px;
+    border-bottom:1px solid var(--stroke);
+  }
+  .stats-table td{
+    padding:10px;
+    border-bottom:1px solid var(--stroke);
+  }
+  .stats-table tr:last-child td{ border-bottom:none; }
+  .stats-table tbody tr{ animation: rowIn var(--dur-sm) var(--ease-soft) both; }
+
+  /* ---------- Admin ---------- */
+  .admin-wrap{
+    width:100%;
+    max-width:760px;
+    padding:0 4px;
+    animation: fadeIn var(--dur-md) ease both;
+  }
+  .admin-header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+    gap:10px;
+    animation: fadeDown var(--dur-md) var(--ease-premium) both;
+  }
+  .admin-header h1{
+    font-family:'Fraunces',serif;
+    font-size:28px;
+    margin:0;
+  }
+  .next-card{
+    background:linear-gradient(135deg, rgba(201,162,75,.14), rgba(166,61,64,.08));
+    border:1px solid var(--gold);
+    border-radius:16px;
+    padding:22px 24px;
+    margin-bottom:24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    animation: fadeUp var(--dur-md) var(--ease-premium) both;
+  }
+  .next-card .eyebrow{ font-size:12px; letter-spacing:.15em; text-transform:uppercase; color:var(--gold-bright); margin-bottom:6px; }
+  .next-card .name{ font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:600; }
+  .next-card .meta{ color:var(--muted); font-size:13px; margin-top:4px; }
+  .empty-note{ color:var(--muted); font-size:14px; padding:40px 0; text-align:center; animation: fadeIn var(--dur-md) ease both; }
+
+  .queue-list{ display:flex; flex-direction:column; gap:10px; }
+  .queue-item{
+    background:var(--surface);
+    border:1px solid var(--stroke);
+    border-radius:12px;
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+    animation: rowIn var(--dur-sm) var(--ease-soft) both;
+    transition: border-color var(--dur-sm) var(--ease-soft), transform var(--dur-xs) var(--ease-snap);
+  }
+  .queue-item:hover{ border-color:var(--stroke); transform:translateX(2px); }
+  .queue-item .pos{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:18px;
+    color:var(--muted);
+    width:28px;
+  }
+  .queue-item .info{ flex:1; min-width:140px; }
+  .queue-item .phone{ font-weight:600; font-size:15px; }
+  .queue-item .service{ color:var(--muted); font-size:13px; margin-top:2px; }
+  .queue-item .badge{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:999px;
+  }
+  .badge.waiting{ background:rgba(201,162,75,.15); color:var(--gold-bright); }
+  .badge.called{ background:rgba(122,155,110,.18); color:var(--success); }
+  .queue-item .actions{ display:flex; gap:8px; }
+
+  .admin-toolbar{
+    display:flex; justify-content:flex-end; margin-top:26px;
+  }
+
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    padding:18px;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:24px; left:50%;
+    transform:translate(-50%, 14px) scale(.96);
+    background:var(--surface-2);
+    border:1px solid var(--stroke);
+    color:var(--cream);
+    padding:12px 20px;
+    border-radius:10px;
+    font-size:14px;
+    box-shadow:var(--shadow);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity var(--dur-md) var(--ease-premium), transform var(--dur-md) var(--ease-premium);
+    z-index:100;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0) scale(1); }
+
+  .hidden{ display:none !important; }
+  @media (max-width:520px){
+    header{ padding:16px 18px; }
+    .ticket{ padding:32px 22px; }
+    .ticket .position{ font-size:68px; }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">Barbearia <span>da Fama</span></div>
+    <button id="adminEntry">Admin</button>
+  </header>
+  <div class="pole-stripe"></div>
+
+  <main id="mainArea">
+    <!-- Hero -->
+    <section class="hero" id="heroView">
+      <div class="eyebrow">Barbearia da Fama</div>
+      <h1>Bem-vindo</h1>
+      <p class="sub">Entre na fila sem sair de casa. Escolha o serviço, deixe o seu número e acompanhe a sua vez em tempo real.</p>
+      <button class="btn-primary" id="openQueueBtn">Entrar na fila</button>
+    </section>
+
+    <!-- Ticket -->
+    <section class="ticket hidden" id="ticketView">
+      <div class="eyebrow">O seu número de atendimento</div>
+      <div class="position" id="ticketDailyNumber">—</div>
+      <div class="position-label" id="ticketPositionLabel">na fila</div>
+
+      <div class="ticket-row">
+        <span class="k">Posição atual</span>
+        <span class="v" id="ticketPosition">—</span>
+      </div>
+      <div class="ticket-row">
+        <span class="k">Serviço</span>
+        <span class="v" id="ticketService">—</span>
+      </div>
+      <div class="ticket-row">
+        <span class="k">Preço</span>
+        <span class="v" id="ticketPrice">—</span>
+      </div>
+      <div class="ticket-row">
+        <span class="k">Tempo estimado</span>
+        <span class="v" id="ticketEta">—</span>
+      </div>
+      <div class="ticket-row">
+        <span class="k">Telemóvel</span>
+        <span class="v" id="ticketPhone">—</span>
+      </div>
+
+      <div>
+        <span class="status-pill waiting" id="ticketStatusPill">Aguardando</span>
+      </div>
+      <p class="notify-hint" id="notifyHint">Ative as notificações do navegador para saber assim que chegar a sua vez.</p>
+    </section>
+
+    <!-- Admin -->
+    <section class="admin-wrap hidden" id="adminView">
+      <div class="admin-header">
+        <h1>Painel do barbeiro</h1>
+        <button class="btn-ghost" id="logoutBtn">Sair</button>
+      </div>
+
+      <div id="nextCardWrap"></div>
+
+      <div class="queue-list" id="queueList"></div>
+
+      <div class="admin-toolbar">
+        <button class="btn-ghost" id="refreshBtn">Atualizar</button>
+      </div>
+
+      <div class="panel-block">
+        <h2 class="panel-title">Notificações automáticas</h2>
+        <p class="panel-sub">Quando o cliente da frente é finalizado, o próximo é avisado automaticamente de que chegou a sua vez.</p>
+        <div class="settings-list" id="settingsList">
+          <div class="settings-row">
+            <div>
+              <div class="settings-name">📱 Notificação no navegador</div>
+              <div class="settings-desc">Funciona já — avisa o cliente enquanto a página estiver aberta.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="toggleBrowser" /><span class="slider"></span></label>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-name">💬 SMS</div>
+              <div class="settings-desc">Requer integração com uma operadora (ex: gateway SMS). Fica pronto para ligar mais tarde.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="toggleSms" /><span class="slider"></span></label>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-name">🟢 WhatsApp</div>
+              <div class="settings-desc">Requer integração com a WhatsApp Business API. Fica pronto para ligar mais tarde.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="toggleWhatsapp" /><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <h2 class="panel-title">Atendimentos por dia</h2>
+        <p class="panel-sub">Últimos 14 dias, com base nos atendimentos finalizados.</p>
+        <table class="stats-table" id="statsTable">
+          <thead>
+            <tr><th>Data</th><th>Atendimentos</th><th>Receita estimada</th></tr>
+          </thead>
+          <tbody id="statsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>Barbearia da Fama</footer>
+
+  <!-- Modal: Entrar na fila -->
+  <div class="overlay" id="queueOverlay">
+    <div class="modal">
+      <button class="modal-close" data-close="queueOverlay">&times;</button>
+      <h2>Entrar na fila</h2>
+      <p class="hint">Só precisamos do seu número de telemóvel.</p>
+
+      <form id="queueForm">
+        <label for="phoneInput">Número de telemóvel</label>
+        <input type="tel" id="phoneInput" placeholder="9XX XXX XXX" autocomplete="tel" required />
+
+        <label>Serviço</label>
+        <div class="service-options" id="serviceOptions">
+          <label class="service-option">
+            <input type="radio" name="service" value="corte_adulto" checked />
+            <span class="name">✂️ Corte de cabelo adulto</span>
+            <span class="dur">1.500 Kz</span>
+          </label>
+          <label class="service-option">
+            <input type="radio" name="service" value="corte_crianca" />
+            <span class="name">👦 Corte de cabelo criança</span>
+            <span class="dur">800 Kz</span>
+          </label>
+          <label class="service-option">
+            <input type="radio" name="service" value="barba" />
+            <span class="name">🧔 Fazer barba</span>
+            <span class="dur">800 Kz</span>
+          </label>
+        </div>
+
+        <div class="form-error" id="queueFormError"></div>
+        <button type="submit" class="btn-primary" id="queueSubmitBtn">Confirmar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Admin login -->
+  <div class="overlay" id="loginOverlay">
+    <div class="modal">
+      <button class="modal-close" data-close="loginOverlay">&times;</button>
+      <h2>Acesso do barbeiro</h2>
+      <p class="hint">Inicie sessão para gerir a fila.</p>
+
+      <form id="loginForm">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" autocomplete="username" required />
+
+        <label for="loginPassword">Palavra-passe</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required />
+
+        <div class="form-error" id="loginFormError"></div>
+        <button type="submit" class="btn-primary" id="loginSubmitBtn">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+// ---------------------------------------------------------------
+// Config
+// ---------------------------------------------------------------
+const SUPABASE_URL = 'https://ryvafilywmgcyqqhqflb.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ5dmFmaWx5d21nY3lxcWhxZmxiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc1ODAwMzAsImV4cCI6MjA5MzE1NjAzMH0.WVLOLhfDL2NoAA3BVM-ZiL91pu77cysqE70ut4W6VSk';
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const SERVICE_LABEL = {
+  corte_adulto: 'Corte de cabelo adulto',
+  corte_crianca: 'Corte de cabelo criança',
+  barba: 'Fazer barba',
+};
+const SERVICE_MINUTES = { corte_adulto: 25, corte_crianca: 20, barba: 15 };
+const SERVICE_PRICE = { corte_adulto: 1500, corte_crianca: 800, barba: 800 };
+const formatKz = (v) => v.toLocaleString('pt-PT') + ' Kz';
+const STORAGE_KEY = 'barbearia_ticket_v1';
+
+// ---------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------
+const $ = (sel) => document.querySelector(sel);
+const els = {
+  heroView: $('#heroView'),
+  ticketView: $('#ticketView'),
+  adminView: $('#adminView'),
+  openQueueBtn: $('#openQueueBtn'),
+  adminEntry: $('#adminEntry'),
+  queueOverlay: $('#queueOverlay'),
+  loginOverlay: $('#loginOverlay'),
+  queueForm: $('#queueForm'),
+  loginForm: $('#loginForm'),
+  phoneInput: $('#phoneInput'),
+  queueFormError: $('#queueFormError'),
+  loginFormError: $('#loginFormError'),
+  queueSubmitBtn: $('#queueSubmitBtn'),
+  loginSubmitBtn: $('#loginSubmitBtn'),
+  ticketPosition: $('#ticketPosition'),
+  ticketDailyNumber: $('#ticketDailyNumber'),
+  ticketPositionLabel: $('#ticketPositionLabel'),
+  ticketService: $('#ticketService'),
+  ticketPrice: $('#ticketPrice'),
+  ticketEta: $('#ticketEta'),
+  ticketPhone: $('#ticketPhone'),
+  ticketStatusPill: $('#ticketStatusPill'),
+  notifyHint: $('#notifyHint'),
+  nextCardWrap: $('#nextCardWrap'),
+  queueList: $('#queueList'),
+  logoutBtn: $('#logoutBtn'),
+  refreshBtn: $('#refreshBtn'),
+  toggleBrowser: $('#toggleBrowser'),
+  toggleSms: $('#toggleSms'),
+  toggleWhatsapp: $('#toggleWhatsapp'),
+  statsTableBody: $('#statsTableBody'),
+  toast: $('#toast'),
+};
+
+function showToast(msg){
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  setTimeout(() => els.toast.classList.remove('show'), 2600);
+}
+
+function openModal(id){ document.getElementById(id).classList.remove('closing'); document.getElementById(id).classList.add('open'); }
+function closeModal(id){
+  const el = document.getElementById(id);
+  el.classList.remove('open');
+  el.classList.add('closing');
+  setTimeout(() => el.classList.remove('closing'), 160);
+}
+
+// Atualiza um valor e faz um pequeno "pulso" visual só quando o valor muda de facto
+function setTextWithPulse(el, newText){
+  if (el.textContent === newText) return;
+  el.textContent = newText;
+  el.classList.remove('pulse');
+  void el.offsetWidth; // reinicia a animação
+  el.classList.add('pulse');
+}
+
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.addEventListener('click', () => closeModal(btn.dataset.close));
+});
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', (e) => { if (e.target === ov) closeModal(ov.id); });
+});
+
+function setView(view){
+  els.heroView.classList.toggle('hidden', view !== 'hero');
+  els.ticketView.classList.toggle('hidden', view !== 'ticket');
+  els.adminView.classList.toggle('hidden', view !== 'admin');
+  els.adminEntry.classList.toggle('hidden', view === 'admin');
+}
+
+function formatEta(mins){
+  if (mins <= 0) return 'É já a seguir';
+  if (mins < 60) return `~${mins} min`;
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return m ? `~${h}h${m}` : `~${h}h`;
+}
+
+// ---------------------------------------------------------------
+// Notificações — arquitetura escalável (browser hoje; sms/whatsapp
+// prontos para ligar a um provedor real via edge function no futuro)
+// ---------------------------------------------------------------
+let settingsCache = { notify_browser: true, notify_sms: false, notify_whatsapp: false };
+
+async function loadSettings(){
+  const { data, error } = await sb.from('app_settings').select('*').eq('id', 1).maybeSingle();
+  if (!error && data) settingsCache = data;
+  return settingsCache;
+}
+
+function buildTurnMessage(ticket){
+  return `Olá! O seu atendimento (nº ${ticket.daily_number}) está disponível agora. ` +
+         `O cliente anterior já foi atendido e você é o próximo. ` +
+         `Dirija-se à cadeira para realizar o seu serviço. 💈`;
+}
+
+async function logNotification(ticket, channel, message, status){
+  try {
+    await sb.from('notifications_log').insert({ queue_id: ticket.id, channel, message, status });
+  } catch (e) { /* log é best-effort, nunca bloqueia a experiência do cliente */ }
+}
+
+const notificationChannels = {
+  async browser(ticket, message){
+    if (!('Notification' in window)) { showToast(message); return; }
+    if (Notification.permission === 'default') {
+      try { await Notification.requestPermission(); } catch(e) {}
+    }
+    if (Notification.permission === 'granted') {
+      new Notification('Barbearia da Fama', { body: message, icon: undefined });
+    }
+    showToast(message);
+    await logNotification(ticket, 'browser', message, 'sent');
+  },
+  async sms(ticket, message){
+    // Placeholder escalável: aqui entraria a chamada a um gateway de SMS
+    // (ex: uma Supabase Edge Function que fala com Twilio/África's Talking).
+    console.info('[SMS simulado] para', ticket.phone, '->', message);
+    await logNotification(ticket, 'sms', message, 'simulated');
+  },
+  async whatsapp(ticket, message){
+    // Placeholder escalável: aqui entraria a WhatsApp Business API.
+    console.info('[WhatsApp simulado] para', ticket.phone, '->', message);
+    await logNotification(ticket, 'whatsapp', message, 'simulated');
+  },
+};
+
+async function notifyClientTurn(ticket){
+  await loadSettings();
+  const message = buildTurnMessage(ticket);
+  const jobs = [];
+  if (settingsCache.notify_browser) jobs.push(notificationChannels.browser(ticket, message));
+  if (settingsCache.notify_sms) jobs.push(notificationChannels.sms(ticket, message));
+  if (settingsCache.notify_whatsapp) jobs.push(notificationChannels.whatsapp(ticket, message));
+  await Promise.allSettled(jobs);
+}
+
+function requestBrowserPermissionIfNeeded(){
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+}
+
+// ---------------------------------------------------------------
+// Cliente: entrar na fila
+// ---------------------------------------------------------------
+els.openQueueBtn.addEventListener('click', () => {
+  els.queueFormError.textContent = '';
+  els.queueForm.reset();
+  document.querySelectorAll('.service-option').forEach((el,i) => el.classList.toggle('checked', i===0));
+  openModal('queueOverlay');
+});
+
+document.querySelectorAll('.service-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    document.querySelectorAll('.service-option').forEach(o => o.classList.remove('checked'));
+    opt.classList.add('checked');
+  });
+});
+
+els.queueForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  els.queueFormError.textContent = '';
+
+  const phone = els.phoneInput.value.trim();
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length < 9) {
+    els.queueFormError.textContent = 'Introduza um número de telemóvel válido.';
+    return;
+  }
+  const service = els.queueForm.querySelector('input[name=service]:checked').value;
+
+  els.queueSubmitBtn.disabled = true;
+  els.queueSubmitBtn.innerHTML = '<span class="spinner"></span>A confirmar...';
+
+  const id = crypto.randomUUID();
+  const created_at = new Date().toISOString();
+
+  const { error } = await sb.from('queue').insert({
+    id, phone, service, status: 'waiting', created_at
+  });
+
+  if (error) {
+    els.queueSubmitBtn.disabled = false;
+    els.queueSubmitBtn.textContent = 'Confirmar';
+    console.error(error);
+    els.queueFormError.textContent = 'Não foi possível entrar na fila. Tente novamente.';
+    return;
+  }
+
+  // Buscar o número de atendimento atribuído pela base de dados
+  const { data: inserted } = await sb.from('queue_public').select('daily_number, created_at').eq('id', id).maybeSingle();
+
+  els.queueSubmitBtn.disabled = false;
+  els.queueSubmitBtn.textContent = 'Confirmar';
+
+  requestBrowserPermissionIfNeeded();
+
+  const ticket = {
+    id, phone, service,
+    created_at: (inserted && inserted.created_at) || created_at,
+    daily_number: inserted ? inserted.daily_number : null,
+    notified: false,
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(ticket));
+  closeModal('queueOverlay');
+  startTicketView(ticket);
+});
+
+let ticketPollHandle = null;
+let ticketRealtimeChannel = null;
+let currentTicket = null;
+
+function startTicketView(ticket){
+  currentTicket = ticket;
+  setView('ticket');
+  els.ticketDailyNumber.textContent = ticket.daily_number != null ? ('Nº ' + ticket.daily_number) : '—';
+  els.ticketService.textContent = SERVICE_LABEL[ticket.service] || ticket.service;
+  els.ticketPrice.textContent = SERVICE_PRICE[ticket.service] != null ? formatKz(SERVICE_PRICE[ticket.service]) : '—';
+  els.ticketPhone.textContent = ticket.phone;
+  els.notifyHint.classList.toggle('hidden', !!ticket.notified);
+  loadSettings();
+  refreshTicket(ticket);
+
+  // Tempo real: qualquer alteração na fila pode mudar a nossa posição
+  if (ticketRealtimeChannel) sb.removeChannel(ticketRealtimeChannel);
+  ticketRealtimeChannel = sb
+    .channel('queue-status-client')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'queue_status' }, () => refreshTicket(ticket))
+    .subscribe();
+
+  // Sondagem de reserva, caso a ligação em tempo real caia
+  clearInterval(ticketPollHandle);
+  ticketPollHandle = setInterval(() => refreshTicket(ticket), 15000);
+}
+
+function stopTicketView(){
+  clearInterval(ticketPollHandle);
+  if (ticketRealtimeChannel) { sb.removeChannel(ticketRealtimeChannel); ticketRealtimeChannel = null; }
+  currentTicket = null;
+}
+
+async function refreshTicket(ticket){
+  const { data: queueRows, error } = await sb
+    .from('queue_public')
+    .select('id, daily_number, service, status, created_at')
+    .order('created_at', { ascending: true });
+
+  if (error) { console.error(error); return; }
+
+  const idx = queueRows.findIndex(r => r.id === ticket.id);
+
+  if (idx === -1) {
+    // já não está na fila (finalizado / removido)
+    stopTicketView();
+    localStorage.removeItem(STORAGE_KEY);
+    showToast('O seu atendimento foi concluído. Obrigado!');
+    setView('hero');
+    return;
+  }
+
+  const mine = queueRows[idx];
+  const ahead = queueRows.slice(0, idx);
+  const etaMinutes = ahead.reduce((sum, r) => sum + (SERVICE_MINUTES[r.service] || 20), 0);
+
+  setTextWithPulse(els.ticketPosition, String(idx + 1));
+  els.ticketPositionLabel.textContent = idx === 0 ? 'é o próximo' : `${idx} à sua frente`;
+  setTextWithPulse(els.ticketEta, formatEta(etaMinutes));
+
+  els.ticketStatusPill.textContent = mine.status === 'called' ? 'A ser atendido' : 'Aguardando';
+  els.ticketStatusPill.className = 'status-pill ' + (mine.status === 'called' ? 'called' : 'waiting');
+
+  // É a nossa vez: notificar uma única vez
+  const isMyTurn = idx === 0;
+  if (isMyTurn && !ticket.notified) {
+    ticket.notified = true;
+    ticket.daily_number = mine.daily_number;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ticket));
+    els.notifyHint.classList.add('hidden');
+    notifyClientTurn(ticket);
+  }
+}
+
+// restore ticket on load
+(function restoreTicket(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  try {
+    const ticket = JSON.parse(raw);
+    if (ticket && ticket.id) startTicketView(ticket);
+  } catch(e) { localStorage.removeItem(STORAGE_KEY); }
+})();
+
+// ---------------------------------------------------------------
+// Admin: login
+// ---------------------------------------------------------------
+els.adminEntry.addEventListener('click', () => {
+  els.loginFormError.textContent = '';
+  els.loginForm.reset();
+  openModal('loginOverlay');
+});
+
+els.loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  els.loginFormError.textContent = '';
+  els.loginSubmitBtn.disabled = true;
+  els.loginSubmitBtn.innerHTML = '<span class="spinner"></span>A entrar...';
+
+  const email = $('#loginEmail').value.trim();
+  const password = $('#loginPassword').value;
+
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+
+  els.loginSubmitBtn.disabled = false;
+  els.loginSubmitBtn.textContent = 'Entrar';
+
+  if (error) {
+    els.loginFormError.textContent = 'Credenciais inválidas.';
+    return;
+  }
+
+  closeModal('loginOverlay');
+  enterAdmin();
+});
+
+els.logoutBtn.addEventListener('click', async () => {
+  await sb.auth.signOut();
+  stopAdmin();
+  setView('hero');
+});
+
+els.refreshBtn.addEventListener('click', () => { loadAdminQueue(); loadDailyStats(); });
+
+let adminPollHandle = null;
+let adminRealtimeChannel = null;
+
+function enterAdmin(){
+  stopTicketView();
+  setView('admin');
+  loadAdminQueue();
+  loadDailyStats();
+  loadAdminSettings();
+
+  if (adminRealtimeChannel) sb.removeChannel(adminRealtimeChannel);
+  adminRealtimeChannel = sb
+    .channel('queue-admin')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'queue' }, () => { loadAdminQueue(); loadDailyStats(); })
+    .subscribe();
+
+  clearInterval(adminPollHandle);
+  adminPollHandle = setInterval(() => { loadAdminQueue(); loadDailyStats(); }, 20000);
+}
+
+function stopAdmin(){
+  clearInterval(adminPollHandle);
+  if (adminRealtimeChannel) { sb.removeChannel(adminRealtimeChannel); adminRealtimeChannel = null; }
+}
+
+async function loadAdminQueue(){
+  const { data, error } = await sb
+    .from('queue')
+    .select('*')
+    .in('status', ['waiting', 'called'])
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    console.error(error);
+    showToast('Sessão expirada ou sem permissão. Inicie sessão novamente.');
+    setView('hero');
+    return;
+  }
+
+  renderAdminQueue(data || []);
+}
+
+function renderAdminQueue(rows){
+  const next = rows.find(r => r.status === 'waiting');
+
+  els.nextCardWrap.innerHTML = '';
+  if (next) {
+    const card = document.createElement('div');
+    card.className = 'next-card';
+    card.innerHTML = `
+      <div>
+        <div class="eyebrow">Próximo cliente</div>
+        <div class="name">Nº ${next.daily_number ?? '—'} · ${escapeHtml(next.phone)}</div>
+        <div class="meta">${SERVICE_LABEL[next.service] || next.service} · ${formatKz(SERVICE_PRICE[next.service] || 0)}</div>
+      </div>
+      <button class="btn-call" data-call="${next.id}">Chamar cliente</button>
+    `;
+    els.nextCardWrap.appendChild(card);
+  }
+
+  els.queueList.innerHTML = '';
+  if (!rows.length) {
+    els.queueList.innerHTML = '<div class="empty-note">A fila está vazia neste momento.</div>';
+  } else {
+    rows.forEach((r, i) => {
+      const item = document.createElement('div');
+      item.className = 'queue-item';
+      item.style.animationDelay = Math.min(i * 45, 360) + 'ms';
+      item.innerHTML = `
+        <div class="pos">${r.daily_number ?? (i + 1)}</div>
+        <div class="info">
+          <div class="phone">${escapeHtml(r.phone)}</div>
+          <div class="service">${SERVICE_LABEL[r.service] || r.service} · ${formatKz(SERVICE_PRICE[r.service] || 0)}</div>
+        </div>
+        <span class="badge ${r.status}">${r.status === 'called' ? 'Chamado' : 'Aguardando'}</span>
+        <div class="actions">
+          ${r.status === 'waiting' ? `<button class="btn-call" data-call="${r.id}">Chamar</button>` : ''}
+          ${r.status === 'called' ? `<button class="btn-finish" data-finish="${r.id}">Finalizar</button>` : ''}
+          <button class="btn-danger" data-remove="${r.id}">Remover</button>
+        </div>
+      `;
+      els.queueList.appendChild(item);
+    });
+  }
+
+  els.queueList.querySelectorAll('[data-call]').forEach(b => b.addEventListener('click', () => callClient(b.dataset.call)));
+  els.queueList.querySelectorAll('[data-finish]').forEach(b => b.addEventListener('click', () => finishClient(b.dataset.finish)));
+  els.queueList.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => removeClient(b.dataset.remove)));
+  els.nextCardWrap.querySelectorAll('[data-call]').forEach(b => b.addEventListener('click', () => callClient(b.dataset.call)));
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+async function callClient(id){
+  const { error } = await sb.from('queue').update({ status: 'called', called_at: new Date().toISOString() }).eq('id', id);
+  if (error) { console.error(error); showToast('Não foi possível chamar o cliente.'); return; }
+  loadAdminQueue();
+}
+
+async function finishClient(id){
+  const { error } = await sb.from('queue').update({ status: 'finished', finished_at: new Date().toISOString() }).eq('id', id);
+  if (error) { console.error(error); showToast('Não foi possível finalizar.'); return; }
+  loadAdminQueue();
+}
+
+async function removeClient(id){
+  if (!confirm('Remover este cliente da fila?')) return;
+  const { error } = await sb.from('queue').delete().eq('id', id);
+  if (error) { console.error(error); showToast('Não foi possível remover.'); return; }
+  loadAdminQueue();
+}
+
+// ---------------------------------------------------------------
+// Admin: configurações de notificação
+// ---------------------------------------------------------------
+async function loadAdminSettings(){
+  await loadSettings();
+  els.toggleBrowser.checked = !!settingsCache.notify_browser;
+  els.toggleSms.checked = !!settingsCache.notify_sms;
+  els.toggleWhatsapp.checked = !!settingsCache.notify_whatsapp;
+}
+
+async function saveSetting(field, value){
+  const { error } = await sb.from('app_settings').update({ [field]: value, updated_at: new Date().toISOString() }).eq('id', 1);
+  if (error) { console.error(error); showToast('Não foi possível guardar a definição.'); return; }
+  settingsCache[field] = value;
+  showToast('Definição guardada.');
+}
+
+els.toggleBrowser.addEventListener('change', () => saveSetting('notify_browser', els.toggleBrowser.checked));
+els.toggleSms.addEventListener('change', () => saveSetting('notify_sms', els.toggleSms.checked));
+els.toggleWhatsapp.addEventListener('change', () => saveSetting('notify_whatsapp', els.toggleWhatsapp.checked));
+
+// ---------------------------------------------------------------
+// Admin: atendimentos por dia
+// ---------------------------------------------------------------
+async function loadDailyStats(){
+  const since = new Date();
+  since.setDate(since.getDate() - 14);
+
+  const { data, error } = await sb
+    .from('queue')
+    .select('service, finished_at, status')
+    .eq('status', 'finished')
+    .gte('finished_at', since.toISOString())
+    .order('finished_at', { ascending: false });
+
+  if (error) { console.error(error); return; }
+
+  const byDay = {};
+  (data || []).forEach(r => {
+    if (!r.finished_at) return;
+    const day = r.finished_at.slice(0, 10);
+    if (!byDay[day]) byDay[day] = { count: 0, revenue: 0 };
+    byDay[day].count += 1;
+    byDay[day].revenue += SERVICE_PRICE[r.service] || 0;
+  });
+
+  const days = Object.keys(byDay).sort((a, b) => b.localeCompare(a));
+
+  els.statsTableBody.innerHTML = '';
+  if (!days.length) {
+    els.statsTableBody.innerHTML = '<tr><td colspan="3" style="color:var(--muted); text-align:center; padding:20px 0;">Ainda sem atendimentos finalizados.</td></tr>';
+    return;
+  }
+  days.forEach((day, i) => {
+    const d = new Date(day + 'T00:00:00');
+    const label = d.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const tr = document.createElement('tr');
+    tr.style.animationDelay = Math.min(i * 35, 300) + 'ms';
+    tr.innerHTML = `<td>${label}</td><td>${byDay[day].count}</td><td>${formatKz(byDay[day].revenue)}</td>`;
+    els.statsTableBody.appendChild(tr);
+  });
+}
+
+// restore admin session on load
+(async function restoreAdmin(){
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) enterAdmin();
+})();
+</script>
+</body>
+</html>
